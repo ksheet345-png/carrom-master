@@ -5,20 +5,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip Project
+      - name: Extract User Code
         run: |
-          unzip -o Carrom-Game.zip -d project_dir
-          if [ -f "project_dir/pubspec.yaml" ]; then
-            mv project_dir/* .
-          else
-            mv project_dir/*/* .
-          fi
+          unzip -o Carrom-Game.zip -d old_proj
+          MAIN_DART=$(find old_proj -name "main.dart" | head -n 1)
+          cp "$MAIN_DART" saved_main.dart
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Create Clean Flutter Project & Build APK
+        run: |
+          flutter create carrom_app
+          cp saved_main.dart carrom_app/lib/main.dart
+          cd carrom_app
+          flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
           name: carrom-master-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: carrom_app/build/app/outputs/flutter-apk/app-debug.apk
